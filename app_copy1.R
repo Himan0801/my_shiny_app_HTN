@@ -1,0 +1,539 @@
+library(shiny)
+library(ggplot2)
+library(rmarkdown)
+library(shinyjs)
+library(fmsb)
+library(knitr)
+library(dplyr)
+
+# ======================================
+# MOLECULE DATABASE
+# ======================================
+
+molecules <- list(
+  "Nitric Oxide" = list(norm = 1.05, weight = -0.80),
+  "Prostacyclin" = list(norm = 5.5, weight = -0.50),
+  "Bradykinin" = list(norm = 0.55, weight = -0.40),
+  "Adenosine" = list(norm = 146.95, weight = -0.35),
+  "Histamine" = list(norm = 0.65, weight = -0.20),
+  "Endothelin-1" = list(norm = 1.65, weight = 0.80),
+  "Angiotensin II" = list(norm = 30, weight = 0.60),
+  "Thromboxane A2" = list(norm = 0.275, weight = 0.50),
+  "Norepinephrine" = list(norm = 0.185, weight = 0.40),
+  "Epinephrine" = list(norm = 0.11, weight = 0.40)
+)
+
+# ======================================
+# AXIS MAPPING
+# ======================================
+
+axis_map <- list(
+  RAAS        = c("Angiotensin II"),
+  Endothelial = c("Endothelin-1", "Nitric Oxide"),
+  Vascular    = c("Thromboxane A2", "Prostacyclin"),
+  Sympathetic = c("Norepinephrine", "Epinephrine"),
+  Inflammatory = c("Histamine", "Bradykinin"),
+  Volume      = c("Adenosine")
+)
+
+axis_drug_map <- list(
+  RAAS        = "ACE inhibitor / ARB",
+  Endothelial = "PDE5 inhibitor / NO donor (e.g. Nitrates, Sildenafil)",
+  Vascular    = "Aspirin / Thromboxane Receptor Antagonist (e.g. Terutroban)",
+  Sympathetic = "Beta-blocker",
+  Inflammatory = "ACE inhibitor (preserves Bradykinin) / Antihistamine",
+  Volume      = "Adenosine receptor modulator / Thiazide diuretic"
+)
+
+molecule_drug_map <- list(
+  "Endothelin-1"   = "Endothelin Receptor Antagonist (e.g. Bosentan, Ambrisentan)",
+  "Nitric Oxide"   = "PDE5 inhibitor / NO donor (e.g. Sildenafil, Nitrates)",
+  "Angiotensin II" = "ACE inhibitor / ARB (e.g. Ramipril, Losartan)",
+  "Thromboxane A2" = "Aspirin / TXA2 Receptor Antagonist (e.g. Terutroban)",
+  "Prostacyclin"   = "Prostacyclin analogue (e.g. Epoprostenol, Treprostinil)",
+  "Norepinephrine" = "Alpha-blocker / Beta-blocker (e.g. Carvedilol)",
+  "Epinephrine"    = "Beta-blocker (e.g. Propranolol, Metoprolol)",
+  "Histamine"      = "Antihistamine (e.g. Cetirizine) / H2 blocker",
+  "Bradykinin"     = "ACE inhibitor (preserves Bradykinin) / Icatibant",
+  "Adenosine"      = "Adenosine receptor modulator / Thiazide diuretic"
+)
+
+# ======================================
+# UI
+# ======================================
+
+ui <- fluidPage(
+  useShinyjs(),
+  titlePanel("Precision Hypertension ML Endotyping Platform"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      textInput("name", "Patient Name"),
+      numericInput("age", "Age", 45),
+      selectInput("sex", "Sex", choices = c("Male", "Female")),
+      selectInput("ethnicity", "Ethnicity", choices = c("Other", "Black / African American")),
+      hr(),
+      h4("Comorbidities"),
+      checkboxInput("ckd",       "Chronic Kidney Disease (CKD)",     FALSE),
+      checkboxInput("diabetes",  "Diabetes Mellitus",                 FALSE),
+      checkboxInput("hf",        "Heart Failure (HFrEF)",             FALSE),
+      checkboxInput("mi",        "Post Myocardial Infarction",        FALSE),
+      checkboxInput("afib",      "Atrial Fibrillation",               FALSE),
+      checkboxInput("proteinuria","Proteinuria",                      FALSE),
+      checkboxInput("angina",    "Angina / Coronary Artery Disease",  FALSE),
+      hr(),
+      
+      lapply(names(molecules), function(name) {
+        norm <- molecules[[name]]$norm
+        sliderInput(
+          inputId = tolower(gsub(" ", "_", name)),
+          label = name,
+          min = norm/20,
+          max = norm*20,
+          value = norm,
+          step = norm/50
+        )
+      }),
+      
+      actionButton("reset", "Reset"),
+      hr(),
+      h4("🫀 Echocardiography (Volume Axis)"),
+      numericInput("ivc_diameter",   "IVC Diameter (cm) [Normal: ≤2.1]",    value = 1.7, min = 0.5, max = 4.0, step = 0.1),
+      selectInput("ivc_collapse",    "IVC Collapsibility",
+                  choices = c(">50% (Normal)" = "normal",
+                              "21–50% (Borderline)" = "borderline",
+                              "≤20% (Volume Overload)" = "overload")),
+      numericInput("e_e_ratio",      "E/e' Ratio [Normal: ≤8, Elevated: >14]", value = 8,  min = 1,   max = 30,  step = 0.5),
+      numericInput("lavi",           "LA Volume Index - LAVI (mL/m²) [Normal: ≤34]", value = 28, min = 10, max = 80, step = 1),
+      numericInput("lvef",           "LVEF (%) [Normal: ≥55]",               value = 60, min = 10,  max = 80,  step = 1),
+      hr(),
+      downloadButton("download_report", "Download HTML Report")
+    ),
+    
+    mainPanel(
+      h3("Predicted Blood Pressure"),
+      textOutput("bp_output"),
+      plotOutput("bp_plot"),
+      
+      hr(),
+      h3("Axis Endotype Radar"),
+      plotOutput("axis_radar"),
+      
+      hr(),
+      h3("Therapy Response Probability"),
+      textOutput("therapy_prob"),
+      
+      hr(),
+      h3("SHAP-Style Interpretability"),
+      plotOutput("shap_plot"),
+      
+      hr(),
+      h3("Guideline-Adjusted Recommendation"),
+      tableOutput("guideline_table"),
+      hr(),
+      tableOutput("drug_table")
+    )
+  )
+)
+
+# ======================================
+# SERVER
+# ======================================
+
+server <- function(input, output, session) {
+  
+  observeEvent(input$reset, {
+    lapply(names(molecules), function(name) {
+      updateSliderInput(session,
+                        inputId = tolower(gsub(" ", "_", name)),
+                        value = molecules[[name]]$norm)
+    })
+  })
+  
+  # -------------------------------
+  # MOLECULE CONTRIBUTIONS
+  # -------------------------------
+  
+  contribution_data <- reactive({
+    deltas <- sapply(names(molecules), function(name) {
+      val <- input[[tolower(gsub(" ", "_", name))]]
+      norm <- molecules[[name]]$norm
+      weight <- molecules[[name]]$weight
+      weight * ((val - norm)/norm) * 10
+    })
+    
+    data.frame(
+      Molecule = names(molecules),
+      Contribution = deltas,
+      stringsAsFactors = FALSE
+    )
+  })
+  
+  # -------------------------------
+  # ECHO-BASED VOLUME SCORE
+  # -------------------------------
+
+  echo_volume_score <- reactive({
+    score <- 0
+
+    # IVC diameter: >2.1 cm = volume overload
+    if (!is.na(input$ivc_diameter)) {
+      if (input$ivc_diameter > 2.1) score <- score + 3
+      else if (input$ivc_diameter > 1.7) score <- score + 1
+    }
+
+    # IVC collapsibility
+    if (input$ivc_collapse == "overload")    score <- score + 3
+    else if (input$ivc_collapse == "borderline") score <- score + 1.5
+
+    # E/e' ratio: >14 = elevated filling pressure
+    if (!is.na(input$e_e_ratio)) {
+      if (input$e_e_ratio > 14)      score <- score + 3
+      else if (input$e_e_ratio > 8)  score <- score + 1.5
+    }
+
+    # LAVI: >34 mL/m² = volume/pressure overload
+    if (!is.na(input$lavi)) {
+      if (input$lavi > 34)      score <- score + 2
+      else if (input$lavi > 28) score <- score + 1
+    }
+
+    # LVEF: reduced (<50%) suggests volume-mediated remodeling
+    if (!is.na(input$lvef)) {
+      if (input$lvef < 40)      score <- score + 2
+      else if (input$lvef < 50) score <- score + 1
+    }
+
+    score
+  })
+
+  # -------------------------------
+  # ML-WEIGHTED AXIS SCORING
+  # (Simulated regression coefficients)
+  # -------------------------------
+
+  axis_scores <- reactive({
+    df <- contribution_data()
+
+    scores <- sapply(names(axis_map), function(axis) {
+      mols <- axis_map[[axis]]
+      contribs <- df$Contribution[df$Molecule %in% mols]
+      if (length(contribs) == 0) return(0)
+      sum(contribs)
+    })
+
+    # Integrate echo volume score into Volume axis
+    scores["Volume"] <- scores["Volume"] + echo_volume_score()
+
+    # ML weights (replace with trained coefficients later)
+    ml_weights <- c(RAAS=1.2, Endothelial=1.4, Volume=1.0, Vascular=1.3,
+                    Sympathetic=1.1, Inflammatory=0.9)
+
+    scores * ml_weights[names(scores)]
+  })
+  
+  dominant_axis <- reactive({
+    scores <- axis_scores()
+    # Pick axis with largest absolute deviation (handles both deficiency and excess)
+    names(which.max(abs(scores)))
+  })
+  
+  # -------------------------------
+  # THERAPY RESPONSE PROBABILITY
+  # Logistic model
+  # -------------------------------
+  
+  therapy_probability <- reactive({
+    axis <- dominant_axis()
+    score <- axis_scores()[axis]
+    
+    # logistic function
+    prob <- 1/(1+exp(-0.8*abs(score)))
+    round(prob*100,1)
+  })
+  
+  output$therapy_prob <- renderText({
+    bp <- compute_bp()
+    if (bp$sbp < 90 || bp$dbp < 60) {
+      "BP below normal range — antihypertensive therapy not indicated."
+    } else {
+      paste("Predicted Response Probability:", therapy_probability(), "%")
+    }
+  })
+  
+  # -------------------------------
+  # BP MODEL
+  # -------------------------------
+  
+  compute_bp <- reactive({
+    map <- 93 + sum(contribution_data()$Contribution)
+    sbp <- round(map + 0.33*map)
+    dbp <- round(map - 0.33*map)
+    list(map=map, sbp=sbp, dbp=dbp)
+  })
+  
+  output$bp_output <- renderText({
+    bp <- compute_bp()
+    paste("Predicted BP:", bp$sbp, "/", bp$dbp, "mmHg")
+  })
+  
+  output$bp_plot <- renderPlot({
+    bp <- compute_bp()
+    
+    df <- data.frame(Type=c("SBP","DBP"),
+                     Value=c(bp$sbp,bp$dbp))
+    
+    ggplot(df,aes(Type,Value))+
+      geom_col(fill="steelblue")+
+      geom_hline(yintercept=130,color="green",linetype="dashed")+
+      geom_hline(yintercept=80,color="darkgreen",linetype="dashed")+
+      ylim(0,200)+
+      theme_minimal()
+  })
+  
+  # -------------------------------
+  # RADAR
+  # -------------------------------
+  
+  output$axis_radar <- renderPlot({
+    scores <- axis_scores()
+    max_val <- max(abs(scores)) + 1
+
+    df <- as.data.frame(rbind(
+      rep(max_val, length(scores)),
+      rep(-max_val, length(scores)),
+      scores
+    ))
+
+    colnames(df) <- names(scores)
+    rownames(df) <- NULL
+
+    radarchart(df,
+               pcol="darkblue",
+               pfcol=rgb(0.2,0.5,0.8,0.4),
+               plwd=3)
+  })
+  
+  # -------------------------------
+  # SHAP-STYLE PLOT
+  # -------------------------------
+  
+  output$shap_plot <- renderPlot({
+    df <- contribution_data()
+    
+    ggplot(df,
+           aes(x=reorder(Molecule,Contribution),
+               y=Contribution,
+               fill=Contribution>0))+
+      geom_col()+
+      coord_flip()+
+      scale_fill_manual(values=c("TRUE"="red",
+                                 "FALSE"="blue"))+
+      theme_minimal()+
+      labs(title="Molecule-Level Contribution to BP",
+           y="SHAP-like Impact",
+           x="")
+  })
+  
+  # -------------------------------
+  # DRUG TABLE
+  # -------------------------------
+
+  output$drug_table <- renderTable({
+    bp <- compute_bp()
+
+    # No drug recommendation if BP is below normal (SBP < 90 or DBP < 60)
+    if (bp$sbp < 90 || bp$dbp < 60) {
+      return(data.frame(
+        Status = "Blood pressure is below normal range (Hypotension). No antihypertensive therapy recommended. Consider clinical evaluation.",
+        stringsAsFactors = FALSE
+      ))
+    }
+
+    axis  <- dominant_axis()
+    score <- axis_scores()[axis]
+    direction <- ifelse(score > 0, "Excess / Overactivation", "Deficiency / Underactivation")
+
+    # Find the top contributing molecule within the dominant axis
+    df <- contribution_data()
+    axis_mols <- axis_map[[axis]]
+    axis_df <- df[df$Molecule %in% axis_mols, ]
+    top_mol <- axis_df$Molecule[which.max(abs(axis_df$Contribution))]
+
+    drug <- molecule_drug_map[[top_mol]]
+
+    # If Volume axis is dominant, refine drug based on echo + LVEF
+    if (axis == "Volume") {
+      echo_score <- echo_volume_score()
+      lvef_val   <- input$lvef
+
+      if (!is.na(lvef_val) && lvef_val < 40) {
+        drug <- "Loop diuretic (e.g. Furosemide) + ACE inhibitor / ARB [HFrEF pattern]"
+      } else if (echo_score >= 6) {
+        drug <- "Loop diuretic (e.g. Furosemide) — significant volume overload on echo"
+      } else if (echo_score >= 3) {
+        drug <- "Thiazide diuretic (e.g. Chlorthalidone) — mild-moderate volume overload on echo"
+      } else {
+        drug <- "Thiazide diuretic (e.g. Chlorthalidone) — volume axis driven by Adenosine"
+      }
+    }
+
+    data.frame(
+      Dominant_Axis       = axis,
+      Key_Molecule        = top_mol,
+      Mechanism           = direction,
+      Recommended_Therapy = drug,
+      Confidence          = paste0(therapy_probability(), "%"),
+      stringsAsFactors    = FALSE
+    )
+  })
+  
+  # -------------------------------
+  # DOWNLOAD HTML REPORT
+  # -------------------------------
+
+  output$download_report <- downloadHandler(
+    filename = function() {
+      paste0("hypertension_report_", gsub(" ", "_", input$name), "_", Sys.Date(), ".html")
+    },
+    content = function(file) {
+      bp       <- compute_bp()
+      axis     <- dominant_axis()
+      score    <- axis_scores()[axis]
+      direction <- ifelse(score > 0, "Excess / Overactivation", "Deficiency / Underactivation")
+      prob     <- therapy_probability()
+      df       <- contribution_data()
+      echo_score <- echo_volume_score()
+
+      # Top molecule
+      axis_mols <- axis_map[[axis]]
+      axis_df   <- df[df$Molecule %in% axis_mols, ]
+      top_mol   <- axis_df$Molecule[which.max(abs(axis_df$Contribution))]
+      drug      <- molecule_drug_map[[top_mol]]
+
+      if (axis == "Volume") {
+        if (!is.na(input$lvef) && input$lvef < 40) {
+          drug <- "Loop diuretic (e.g. Furosemide) + ACE inhibitor / ARB [HFrEF pattern]"
+        } else if (echo_score >= 6) {
+          drug <- "Loop diuretic (e.g. Furosemide) — significant volume overload on echo"
+        } else if (echo_score >= 3) {
+          drug <- "Thiazide diuretic (e.g. Chlorthalidone) — mild-moderate volume overload on echo"
+        } else {
+          drug <- "Thiazide diuretic (e.g. Chlorthalidone) — volume axis driven by Adenosine"
+        }
+      }
+
+      bp_status <- if (bp$sbp < 90 || bp$dbp < 60) {
+        "<span style='color:blue;'>Hypotension — No antihypertensive therapy recommended</span>"
+      } else if (bp$sbp >= 130 || bp$dbp >= 80) {
+        "<span style='color:red;'>Hypertension</span>"
+      } else {
+        "<span style='color:green;'>Normal</span>"
+      }
+
+      # SHAP table rows
+      df_sorted  <- df[order(df$Contribution), ]
+      shap_rows  <- paste0(
+        sapply(seq_len(nrow(df_sorted)), function(i) {
+          color <- if (df_sorted$Contribution[i] > 0) "#e74c3c" else "#2980b9"
+          paste0("<tr><td>", df_sorted$Molecule[i], "</td><td style='color:", color, ";font-weight:bold;'>",
+                 round(df_sorted$Contribution[i], 3), "</td></tr>")
+        }),
+        collapse = ""
+      )
+
+      # Molecule slider values table rows
+      mol_rows <- paste0(
+        sapply(names(molecules), function(name) {
+          id   <- tolower(gsub(" ", "_", name))
+          val  <- input[[id]]
+          norm <- molecules[[name]]$norm
+          flag <- if (abs((val - norm) / norm) > 0.1) " ⚠️" else ""
+          paste0("<tr><td>", name, "</td><td>", round(norm, 4), "</td><td><b>", round(val, 4), "</b>", flag, "</td></tr>")
+        }),
+        collapse = ""
+      )
+
+      html <- paste0('<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Hypertension Report - ', input$name, '</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; color: #333; }
+    h1 { color: #2c3e50; border-bottom: 3px solid #2980b9; padding-bottom: 10px; }
+    h2 { color: #2980b9; margin-top: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th { background: #2980b9; color: white; padding: 10px; text-align: left; }
+    td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    tr:hover { background: #f5f5f5; }
+    .box { background: #ecf0f1; border-left: 5px solid #2980b9; padding: 15px; margin: 15px 0; border-radius: 4px; }
+    .drug-box { background: #eafaf1; border-left: 5px solid #27ae60; padding: 15px; margin: 15px 0; border-radius: 4px; font-size: 1.1em; }
+    .bp-box { background: #fdfefe; border: 2px solid #2980b9; padding: 15px; border-radius: 8px; text-align:center; font-size: 2em; font-weight: bold; }
+    .footer { margin-top: 50px; font-size: 0.8em; color: #999; border-top: 1px solid #ddd; padding-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🫀 Precision Hypertension Endotyping Report</h1>
+
+<div class="box">
+  <b>Patient:</b> ', input$name, ' &nbsp;|&nbsp;
+  <b>Age:</b> ', input$age, ' &nbsp;|&nbsp;
+  <b>Date:</b> ', format(Sys.Date(), "%B %d, %Y"), '
+</div>
+
+<h2>📊 Predicted Blood Pressure</h2>
+<div class="bp-box">', bp$sbp, ' / ', bp$dbp, ' mmHg &nbsp; — &nbsp; ', bp_status, '</div>
+
+<h2>🧬 Molecule Levels vs Normal</h2>
+<table>
+  <tr><th>Molecule</th><th>Normal Value</th><th>Patient Value</th></tr>
+  ', mol_rows, '
+</table>
+
+<h2>📈 SHAP-Style Molecule Contributions to BP</h2>
+<table>
+  <tr><th>Molecule</th><th>Contribution (SHAP-like Impact)</th></tr>
+  ', shap_rows, '
+</table>
+
+<h2>🎯 Dominant Axis & Endotype</h2>
+<div class="box">
+  <b>Dominant Axis:</b> ', axis, '<br>
+  <b>Key Molecule:</b> ', top_mol, '<br>
+  <b>Mechanism:</b> ', direction, '<br>
+  <b>Therapy Response Probability:</b> ', prob, '%
+</div>
+
+<h2>🫀 Echocardiography (Volume Axis)</h2>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>IVC Diameter</td><td>', input$ivc_diameter, ' cm</td></tr>
+  <tr><td>IVC Collapsibility</td><td>', input$ivc_collapse, '</td></tr>
+  <tr><td>E/e\' Ratio</td><td>', input$e_e_ratio, '</td></tr>
+  <tr><td>LAVI</td><td>', input$lavi, ' mL/m²</td></tr>
+  <tr><td>LVEF</td><td>', input$lvef, '%</td></tr>
+  <tr><td>Echo Volume Score</td><td>', echo_score, ' / 13</td></tr>
+</table>
+
+<h2>💊 Recommended Therapy</h2>
+<div class="drug-box">
+  ', drug, '
+</div>
+
+<div class="footer">
+  Generated by Precision Hypertension ML Endotyping Platform &nbsp;|&nbsp;
+  For research/educational use only. Not for clinical decision-making without validation.
+</div>
+
+</body>
+</html>')
+
+      writeLines(html, file)
+    }
+  )
+
+}
+
+shinyApp(ui, server)

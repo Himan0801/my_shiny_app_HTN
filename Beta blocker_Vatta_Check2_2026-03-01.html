@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Hypertension Report - Check1</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; color: #333; }
+    h1 { color: #2c3e50; border-bottom: 3px solid #2980b9; padding-bottom: 10px; }
+    h2 { color: #2980b9; margin-top: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th { background: #2980b9; color: white; padding: 10px; text-align: left; }
+    td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    tr:hover { background: #f5f5f5; }
+    .box { background: #ecf0f1; border-left: 5px solid #2980b9; padding: 15px; margin: 15px 0; border-radius: 4px; }
+    .drug-box { background: #eafaf1; border-left: 5px solid #27ae60; padding: 15px; margin: 15px 0; border-radius: 4px; font-size: 1.1em; }
+    .bp-box { background: #fdfefe; border: 2px solid #2980b9; padding: 15px; border-radius: 8px; text-align:center; font-size: 2em; font-weight: bold; }
+    .footer { margin-top: 50px; font-size: 0.8em; color: #999; border-top: 1px solid #ddd; padding-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🫀 Precision Hypertension Endotyping Report</h1>
+
+<div class="box">
+  <b>Patient:</b> Check1 &nbsp;|&nbsp;
+  <b>Age:</b> 45 &nbsp;|&nbsp;
+  <b>Date:</b> March 01, 2026
+</div>
+
+<h2>📊 Predicted Blood Pressure</h2>
+<div class="bp-box">195 / 98 mmHg &nbsp; — &nbsp; <span style='color:red;'>Hypertension</span></div>
+
+<h2>🧬 Molecule Levels vs Normal</h2>
+<table>
+  <tr><th>Molecule</th><th>Normal Value</th><th>Patient Value</th></tr>
+  <tr><td>Nitric Oxide</td><td>1.05</td><td><b>1.05</b></td></tr><tr><td>Prostacyclin</td><td>5.5</td><td><b>5.5</b></td></tr><tr><td>Bradykinin</td><td>0.55</td><td><b>0.55</b></td></tr><tr><td>Adenosine</td><td>146.95</td><td><b>146.95</b></td></tr><tr><td>Histamine</td><td>0.65</td><td><b>0.65</b></td></tr><tr><td>Endothelin-1</td><td>1.65</td><td><b>1.65</b></td></tr><tr><td>Angiotensin II</td><td>30</td><td><b>30</b></td></tr><tr><td>Thromboxane A2</td><td>0.275</td><td><b>0.275</b></td></tr><tr><td>Norepinephrine</td><td>0.185</td><td><b>1.4486</b> ⚠️</td></tr><tr><td>Epinephrine</td><td>0.11</td><td><b>0.8415</b> ⚠️</td></tr>
+</table>
+
+<h2>📈 SHAP-Style Molecule Contributions to BP</h2>
+<table>
+  <tr><th>Molecule</th><th>Contribution (SHAP-like Impact)</th></tr>
+  <tr><td>Nitric Oxide</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Prostacyclin</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Bradykinin</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Adenosine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Histamine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Endothelin-1</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Angiotensin II</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Thromboxane A2</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Epinephrine</td><td style='color:#e74c3c;font-weight:bold;'>26.6</td></tr><tr><td>Norepinephrine</td><td style='color:#e74c3c;font-weight:bold;'>27.321</td></tr>
+</table>
+
+<h2>🎯 Dominant Axis & Endotype</h2>
+<div class="box">
+  <b>Dominant Axis:</b> Sympathetic<br>
+  <b>Key Molecule:</b> Norepinephrine<br>
+  <b>Mechanism:</b> Excess / Overactivation<br>
+  <b>Therapy Response Probability:</b> 100%
+</div>
+
+<h2>🫀 Echocardiography (Volume Axis)</h2>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>IVC Diameter</td><td>1.7 cm</td></tr>
+  <tr><td>IVC Collapsibility</td><td>normal</td></tr>
+  <tr><td>E/e' Ratio</td><td>8</td></tr>
+  <tr><td>LAVI</td><td>28 mL/m²</td></tr>
+  <tr><td>LVEF</td><td>60%</td></tr>
+  <tr><td>Echo Volume Score</td><td>0 / 13</td></tr>
+</table>
+
+<h2>💊 Recommended Therapy</h2>
+<div class="drug-box">
+  Alpha-blocker / Beta-blocker (e.g. Carvedilol)
+</div>
+
+<h2>🌿 Post-Prakriti Drug Consideration</h2>
+<div style='background:#eafaf1; border-left:5px solid #27ae60; padding:15px; border-radius:4px; margin:10px 0;'><b>Prakriti:</b> Vata &nbsp;|&nbsp; <b>Concordance:</b> Concordant<br><br><b>Post-Prakriti Drug:</b> <br><br><b>Reasoning:</b> ✅ CONCORDANT — Vata Prakriti prediction matches your molecular data.
+
+Your Vata constitution predisposes you to Norepinephrine imbalance.
+This is confirmed by your lab values (contribution = 27.321).
+
+Confirmed disturbed molecules and their cellular sources:
+  • Norepinephrine is ELEVATED (contribution = 27.32)
+    Why: Sympathetic overdrive (Vata = movement/nervous energy)
+    Source: 🧠 Sympathetic Nerve Terminal (postganglionic) (Sympathetic Nervous System / Adrenal Medulla)
+  • Epinephrine is ELEVATED (contribution = 26.60)
+    Why: Adrenal activation (Vata stress response)
+    Source: 🫁 Adrenal Medulla (Chromaffin Cell) (Adrenal Medulla)
+
+The dominant cellular source of your hypertension is: 🧠 Sympathetic Nerve Terminal (postganglionic) [Sympathetic Nervous System / Adrenal Medulla]
+
+Drug recommendation is reinforced: Alpha-blocker / Beta-blocker (e.g. Carvedilol)</div>
+
+<h2>🔬 Predicted Cellular & Organ Source of Disease</h2>
+<div style='background:#eaf4fb;border-left:5px solid #2980b9;padding:15px;border-radius:4px;margin:10px 0;'><b>🧠 Primary Source:</b> Sympathetic Nerve Terminal (postganglionic)<br><b>🏥 Organ:</b> Sympathetic Nervous System / Adrenal Medulla<br><b>🔗 Secondary Sources:</b> Adrenal Medulla (chromaffin cells), Brain Locus Coeruleus<br><b>⚠️ Disease Mechanism:</b> Sympathetic overdrive → NE spillover → α1-receptor activation → vasoconstriction + cardiac stimulation<br><b>📊 Evidence:</b> High</div><table><tr><th>Rank</th><th>Cellular / Organ Source</th><th>Score</th></tr><tr><td>1</td><td>Sympathetic Nerve Terminal (postganglionic)</td><td><b>27.32</b></td></tr><tr><td>2</td><td>Adrenal Medulla (Chromaffin Cell)</td><td><b>26.6</b></td></tr><tr><td>3</td><td>Adrenal Medulla (chromaffin cells)</td><td><b>10.93</b></td></tr><tr><td>4</td><td>Brain Locus Coeruleus</td><td><b>10.93</b></td></tr><tr><td>5</td><td>Sympathetic Nerve Terminal (minor)</td><td><b>10.64</b></td></tr></table>
+
+<div class="footer">
+  Generated by Precision Hypertension ML Endotyping Platform &nbsp;|&nbsp;
+  For research/educational use only. Not for clinical decision-making without validation.
+</div>
+
+</body>
+</html>

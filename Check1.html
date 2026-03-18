@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Hypertension Report - Check1</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; color: #333; }
+    h1 { color: #2c3e50; border-bottom: 3px solid #2980b9; padding-bottom: 10px; }
+    h2 { color: #2980b9; margin-top: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th { background: #2980b9; color: white; padding: 10px; text-align: left; }
+    td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    tr:hover { background: #f5f5f5; }
+    .box { background: #ecf0f1; border-left: 5px solid #2980b9; padding: 15px; margin: 15px 0; border-radius: 4px; }
+    .drug-box { background: #eafaf1; border-left: 5px solid #27ae60; padding: 15px; margin: 15px 0; border-radius: 4px; font-size: 1.1em; }
+    .bp-box { background: #fdfefe; border: 2px solid #2980b9; padding: 15px; border-radius: 8px; text-align:center; font-size: 2em; font-weight: bold; }
+    .footer { margin-top: 50px; font-size: 0.8em; color: #999; border-top: 1px solid #ddd; padding-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🫀 Precision Hypertension Endotyping Report</h1>
+
+<div class="box">
+  <b>Patient:</b> Check1 &nbsp;|&nbsp;
+  <b>Age:</b> 45 &nbsp;|&nbsp;
+  <b>Date:</b> March 01, 2026
+</div>
+
+<h2>📊 Predicted Blood Pressure</h2>
+<div class="bp-box">164 / 83 mmHg &nbsp; — &nbsp; <span style='color:red;'>Hypertension</span></div>
+
+<h2>🧬 Molecule Levels vs Normal</h2>
+<table>
+  <tr><th>Molecule</th><th>Normal Value</th><th>Patient Value</th></tr>
+  <tr><td>Nitric Oxide</td><td>1.05</td><td><b>1.05</b></td></tr><tr><td>Prostacyclin</td><td>5.5</td><td><b>5.5</b></td></tr><tr><td>Bradykinin</td><td>0.55</td><td><b>0.55</b></td></tr><tr><td>Adenosine</td><td>146.95</td><td><b>146.95</b></td></tr><tr><td>Histamine</td><td>0.65</td><td><b>0.65</b></td></tr><tr><td>Endothelin-1</td><td>1.65</td><td><b>1.65</b></td></tr><tr><td>Angiotensin II</td><td>30</td><td><b>180.9</b> ⚠️</td></tr><tr><td>Thromboxane A2</td><td>0.275</td><td><b>0.275</b></td></tr><tr><td>Norepinephrine</td><td>0.185</td><td><b>0.185</b></td></tr><tr><td>Epinephrine</td><td>0.11</td><td><b>0.11</b></td></tr>
+</table>
+
+<h2>📈 SHAP-Style Molecule Contributions to BP</h2>
+<table>
+  <tr><th>Molecule</th><th>Contribution (SHAP-like Impact)</th></tr>
+  <tr><td>Nitric Oxide</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Prostacyclin</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Bradykinin</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Adenosine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Histamine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Endothelin-1</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Thromboxane A2</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Norepinephrine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Epinephrine</td><td style='color:#2980b9;font-weight:bold;'>0</td></tr><tr><td>Angiotensin II</td><td style='color:#e74c3c;font-weight:bold;'>30.18</td></tr>
+</table>
+
+<h2>🎯 Dominant Axis & Endotype</h2>
+<div class="box">
+  <b>Dominant Axis:</b> RAAS<br>
+  <b>Key Molecule:</b> Angiotensin II<br>
+  <b>Mechanism:</b> Excess / Overactivation<br>
+  <b>Therapy Response Probability:</b> 100%
+</div>
+
+<h2>🫀 Echocardiography (Volume Axis)</h2>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>IVC Diameter</td><td>1.7 cm</td></tr>
+  <tr><td>IVC Collapsibility</td><td>normal</td></tr>
+  <tr><td>E/e' Ratio</td><td>8</td></tr>
+  <tr><td>LAVI</td><td>28 mL/m²</td></tr>
+  <tr><td>LVEF</td><td>60%</td></tr>
+  <tr><td>Echo Volume Score</td><td>0 / 13</td></tr>
+</table>
+
+<h2>💊 Recommended Therapy</h2>
+<div class="drug-box">
+  ACE inhibitor / ARB (e.g. Ramipril, Losartan)
+</div>
+
+<h2>🌿 Post-Prakriti Drug Consideration</h2>
+<div style='background:#fdf2f8; border-left:5px solid #8e44ad; padding:15px; border-radius:4px; margin:10px 0;'><b>Prakriti:</b> Pitta &nbsp;|&nbsp; <b>Concordance:</b> Discordant<br><br><b>Post-Prakriti Drug:</b> <br><br><b>Reasoning:</b> ⚠️ DISCORDANT
+Pitta Prakriti expected disturbance in: Endothelin-1, Histamine, Nitric Oxide, Thromboxane A2, Bradykinin, Prostacyclin.
+However, your measurements show Angiotensin II as dominant (🫘 Kidney (Juxtaglomerular cells → Renin → Liver Angiotensinogen → Lung ACE) [Kidney / Lung (systemic RAAS)]).
+The molecular data does not match the constitutional prediction — this may indicate an acute trigger overriding your baseline constitution.
+Following molecule-based drug: ACE inhibitor / ARB (e.g. Ramipril, Losartan).
+Lifestyle modification still applies based on Prakriti.</div>
+
+<h2>🔬 Predicted Cellular & Organ Source of Disease</h2>
+<div style='background:#eaf4fb;border-left:5px solid #2980b9;padding:15px;border-radius:4px;margin:10px 0;'><b>🫘 Primary Source:</b> Kidney (Juxtaglomerular cells → Renin → Liver Angiotensinogen → Lung ACE)<br><b>🏥 Organ:</b> Kidney / Lung (systemic RAAS)<br><b>🔗 Secondary Sources:</b> Adrenal Cortex, Vascular Wall (local RAAS), Brain<br><b>⚠️ Disease Mechanism:</b> Renal hypoperfusion / volume depletion activates renin → AngII excess → vasoconstriction + aldosterone release<br><b>📊 Evidence:</b> High</div><table><tr><th>Rank</th><th>Cellular / Organ Source</th><th>Score</th></tr><tr><td>1</td><td>Kidney (Juxtaglomerular cells → Renin → Liver Angiotensinogen → Lung ACE)</td><td><b>30.18</b></td></tr><tr><td>2</td><td>Adrenal Cortex</td><td><b>12.07</b></td></tr><tr><td>3</td><td>Vascular Wall (local RAAS)</td><td><b>12.07</b></td></tr><tr><td>4</td><td>Brain</td><td><b>12.07</b></td></tr></table>
+
+<div class="footer">
+  Generated by Precision Hypertension ML Endotyping Platform &nbsp;|&nbsp;
+  For research/educational use only. Not for clinical decision-making without validation.
+</div>
+
+</body>
+</html>
